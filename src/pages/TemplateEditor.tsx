@@ -3,6 +3,7 @@ import { useNoteTemplate } from "../hooks/useNoteTemplate";
 import type { TemplateField, TemplateFieldType } from "../dataDictionary";
 import { Plus, GripVertical, Trash2, Edit3, AlignLeft, ListTodo, Eye, EyeOff } from "lucide-react";
 import { useModalStore } from "../store/modalStore";
+import { TextPromptDialog } from "../components/TextPromptDialog";
 import {
     DndContext,
     closestCenter,
@@ -42,6 +43,7 @@ function SortableFieldItem({
         isDragging,
     } = useSortable({ id: field.id });
     const { confirmDialog } = useModalStore();
+    const [renaming, setRenaming] = useState(false);
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -106,12 +108,7 @@ function SortableFieldItem({
                 <button
                     type="button"
                     aria-label={`Rename section ${field.label}`}
-                    onClick={() => {
-                        const newLabel = window.prompt("Edit section name:", field.label);
-                        if (newLabel && newLabel.trim()) {
-                            onEdit(field.id, newLabel.trim());
-                        }
-                    }}
+                    onClick={() => setRenaming(true)}
                     className="p-1.5 pointer-coarse:p-3 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
                     title="Rename"
                 >
@@ -140,6 +137,16 @@ function SortableFieldItem({
                     </button>
                 )}
             </div>
+
+            {renaming && (
+                <TextPromptDialog
+                    title="Rename section"
+                    label="Section name"
+                    initialValue={field.label}
+                    onSubmit={(name) => { onEdit(field.id, name); setRenaming(false); }}
+                    onClose={() => setRenaming(false)}
+                />
+            )}
         </div>
     );
 }
