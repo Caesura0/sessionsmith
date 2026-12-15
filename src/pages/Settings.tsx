@@ -6,6 +6,8 @@ import { Download, Upload, AlertTriangle, Cloud, CloudUpload, CloudDownload, Log
 import { useAuth } from "../context/AuthContext";
 import { toast } from "sonner";
 import { useModalStore } from "../store/modalStore";
+import { useAppStore } from "../store/store";
+import { downloadPromptCsv, planCsvImport } from "../utils/promptCsv";
 
 export function Settings() {
     const { reloadFromStorage } = usePromptLibrary();
@@ -29,6 +31,42 @@ export function Settings() {
         }
 
         window.location.reload();
+    };
+
+    const handleCsvImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = ""; // allow re-selecting the same file
+        if (!file) return;
+
+        try {
+            const { library, template } = useAppStore.getState();
+            const promptSections = template.fields.filter(f => f.type === "prompt-list").map(f => f.id);
+            const plan = planCsvImport(library, await file.text(), promptSections);
+
+            if (plan.added + plan.updated === 0) {
+                toast.info(plan.errors.length
+                    ? `Nothing to import. ${plan.errors.length} row(s) had problems:\n${plan.errors.slice(0, 5).join("\n")}`
+                    : "No changes found: the CSV matches your current library.");
+                return;
+            }
+
+            const problems = plan.errors.length
+                ? `\n\n${plan.errors.length} row(s) will be skipped:\n${plan.errors.slice(0, 5).join("\n")}${plan.errors.length > 5 ? "\n..." : ""}`
+                : "";
+            const confirmed = await confirmDialog({
+                title: "Import prompts from CSV",
+                message: `This will update ${plan.updated} existing prompt(s) and add ${plan.added} new one(s). ${plan.unchanged} are unchanged. Nothing is deleted.${problems}`,
+                confirmText: "Apply Changes",
+            });
+            if (!confirmed) return;
+
+            // Re-read the library in case it changed while the dialog was open.
+            const current = useAppStore.getState();
+            current.setLibrary(plan.apply(current.library));
+            toast.success(`CSV imported: ${plan.updated} updated, ${plan.added} added.`);
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Failed to import CSV.");
+        }
     };
 
     const handleImport = async (e: React.ChangeEvent<HTMLInputElement>, mode: "merge" | "replace") => {
@@ -216,6 +254,43 @@ export function Settings() {
                                 accept="application/json"
                                 className="hidden"
                                 onChange={(e) => handleImport(e, "merge")}
+                            />
+                        </label>
+                    </div>
+
+                    <div className="h-px bg-dark-3 w-full"></div>
+
+                    <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                        <div className="flex-1">
+                            <h3 className="font-medium text-white flex items-center gap-2">
+                                <Download className="w-4 h-4 text-accent-blue" /> Export Prompts (CSV)
+                            </h3>
+                            <p className="text-xs text-light-4 mt-1">Spreadsheet-friendly file with section, id, text, group, subgroup, tags, description and order. Edit it, then import it back.</p>
+                        </div>
+                        <button
+                            onClick={() => downloadPromptCsv(useAppStore.getState().library)}
+                            className="rounded-xl bg-accent-blue text-white px-5 py-2.5 text-sm font-medium hover:bg-accent-blue-hover transition-colors focus:ring-2 focus:ring-accent-blue focus:outline-none"
+                        >
+                            Export to CSV
+                        </button>
+                    </div>
+
+                    <div className="h-px bg-dark-3 w-full"></div>
+
+                    <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                        <div className="flex-1">
+                            <h3 className="font-medium text-white flex items-center gap-2">
+                                <Upload className="w-4 h-4 text-green-500" /> Import Prompts (CSV)
+                            </h3>
+                            <p className="text-xs text-light-4 mt-1">Rows are matched by section and id: matches are updated, new or blank ids are added. Tags are comma separated in one cell. Nothing is deleted, and you'll see a summary before anything changes.</p>
+                        </div>
+                        <label className="rounded-xl border border-dark-4 bg-dark-3 text-white px-5 py-2.5 text-sm font-medium hover:bg-dark-4 transition-colors cursor-pointer text-center inline-block">
+                            Import CSV
+                            <input
+                                type="file"
+                                accept=".csv,text/csv"
+                                className="hidden"
+                                onChange={handleCsvImport}
                             />
                         </label>
                     </div>

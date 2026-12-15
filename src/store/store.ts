@@ -9,6 +9,7 @@ import type {
 } from '../dataDictionary';
 import { createEmptyNoteDraft } from '../dataDictionary';
 import { DEFAULT_INTERVENTIONS, DEFAULT_OBSERVATIONS, DEFAULT_MODES, DEFAULT_DURATIONS } from "../data/defaultPrompts";
+import { normalizeTags } from '../utils/promptTags';
 import { STORE_KEY, LEGACY_STORE_KEY } from '../utils/storageMigration';
 import type { DefaultPrompt } from "../data/defaultPrompts";
 
@@ -34,6 +35,25 @@ const idbStorage: StateStorage = {
         await idb.del(name);
     },
 };
+
+/** Fields of a prompt that can be edited from the UI. Empty strings clear a field. */
+export type LibraryItemPatch = {
+    label?: string;
+    group?: string;
+    subgroup?: string;
+    description?: string;
+    tags?: string[];
+};
+
+function normalizePatch(patch: LibraryItemPatch): Partial<PromptItem> {
+    const out: Partial<PromptItem> = {};
+    if (patch.label !== undefined) out.label = patch.label.trim();
+    if (patch.group !== undefined) out.group = patch.group.trim() || undefined;
+    if (patch.subgroup !== undefined) out.subgroup = patch.subgroup.trim() || undefined;
+    if (patch.description !== undefined) out.description = patch.description.trim() || undefined;
+    if (patch.tags !== undefined) out.tags = normalizeTags(patch.tags);
+    return out;
+}
 
 // --- Defaults and Seed Logic ---
 const DEFAULT_TEMPLATE: NoteTemplate = {
@@ -122,7 +142,9 @@ export interface AppState {
     // Library Actions
     addLibraryItem: (section: PromptSectionKey, label: string, group?: string) => string;
     updateLibraryItemsGroup: (section: PromptSectionKey, ids: string[], groupName: string) => void;
-    updateLibraryItem: (section: PromptSectionKey, id: string, patch: { label?: string, group?: string }) => void;
+    updateLibraryItem: (section: PromptSectionKey, id: string, patch: LibraryItemPatch) => void;
+    setLibraryItemsSubgroup: (section: PromptSectionKey, ids: string[], subgroup: string) => void;
+    addLibraryItemsTags: (section: PromptSectionKey, ids: string[], tags: string[]) => void;
     deleteLibraryItem: (section: PromptSectionKey, id: string) => void;
     moveLibraryItem: (section: PromptSectionKey, id: string, direction: "up" | "down", withinGroup?: boolean) => void;
     reorderLibraryGroupItems: (section: PromptSectionKey, orderedGroupIds: string[]) => void;
@@ -241,7 +263,25 @@ export const useAppStore = create<AppState>()(
             updateLibraryItem: (section, id, patch) => set((state) => {
                 const items = state.library.sections[section]?.items || [];
                 const now = Date.now();
-                const newItems = items.map(item => item.id === id ? { ...item, ...patch, updatedAt: now } : item);
+                const clean = normalizePatch(patch);
+                const newItems = items.map(item => item.id === id ? { ...item, ...clean, updatedAt: now } : item);
+                return { library: { ...state.library, sections: { ...state.library.sections, [section]: { section, items: newItems } } } };
+            }),
+            setLibraryItemsSubgroup: (section, ids, subgroup) => set((state) => {
+                const items = state.library.sections[section]?.items || [];
+                const now = Date.now();
+                const idSet = new Set(ids);
+                const value = subgroup.trim() || undefined;
+                const newItems = items.map(item => idSet.has(item.id) ? { ...item, subgroup: value, updatedAt: now } : item);
+                return { library: { ...state.library, sections: { ...state.library.sections, [section]: { section, items: newItems } } } };
+            }),
+            addLibraryItemsTags: (section, ids, tags) => set((state) => {
+                const items = state.library.sections[section]?.items || [];
+                const now = Date.now();
+                const idSet = new Set(ids);
+                const newItems = items.map(item => idSet.has(item.id)
+                    ? { ...item, tags: normalizeTags([...(item.tags ?? []), ...tags]), updatedAt: now }
+                    : item);
                 return { library: { ...state.library, sections: { ...state.library.sections, [section]: { section, items: newItems } } } };
             }),
             deleteLibraryItem: (section, id) => set((state) => {

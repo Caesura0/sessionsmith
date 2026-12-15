@@ -44,7 +44,12 @@ export type FreeTextSectionKey = string;
 export type PromptItem = {
     id: string;
     label: string;
+    /** Top-level header this prompt is listed under. */
     group?: string;
+    /** Optional second-level header nested under `group`. */
+    subgroup?: string;
+    /** Free-form labels used for filtering and CSV editing. */
+    tags?: string[];
     description?: string;
 
     createdAt: number;

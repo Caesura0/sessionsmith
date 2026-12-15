@@ -5,25 +5,41 @@ import { LayoutTemplate, FileText } from "lucide-react";
 import { TemplateEditor } from "./TemplateEditor";
 import { PromptList as PickerList } from "../components/PromptList";
 import { usePromptLibrary } from "../hooks/usePromptLibrary";
+import { useAppStore } from "../store/store";
+import { parseTags } from "../utils/promptTags";
 
 
 export function PromptSetup() {
     const templateManager = useNoteTemplate();
     const { template } = templateManager;
     const { updateItemsGroup } = usePromptLibrary();
+    const setItemsSubgroup = useAppStore(state => state.setLibraryItemsSubgroup);
+    const addItemsTags = useAppStore(state => state.addLibraryItemsTags);
 
     const [activeTab, setActiveTab] = useState<string>("structure");
     const [selectedItems, setSelectedItems] = useState<string[]>([]);
-    const [groupInput, setGroupInput] = useState<{ isOpen: boolean, value: string }>({ isOpen: false, value: "" });
+    type BulkMode = "group" | "subgroup" | "tags";
+    const [groupInput, setGroupInput] = useState<{ mode: BulkMode | null, value: string }>({ mode: null, value: "" });
+    const closeBulk = () => setGroupInput({ mode: null, value: "" });
 
-    function handleGroupSelected() {
+    const bulkLabels: Record<BulkMode, { button: string; placeholder: string }> = {
+        group: { button: "Set Group", placeholder: "Group header..." },
+        subgroup: { button: "Set Subgroup", placeholder: "Subgroup (blank clears)..." },
+        tags: { button: "Add Tags", placeholder: "tag1, tag2..." },
+    };
+
+    function handleBulkApply() {
+        const mode = groupInput.mode;
         const val = groupInput.value.trim();
-        if (!val || selectedItems.length === 0) return;
+        if (!mode || selectedItems.length === 0) return;
+        if (mode !== "subgroup" && !val) return; // only subgroup may be blank (clears it)
 
         // This relies on the current activeTab being the prompt section key
-        updateItemsGroup(activeTab, selectedItems, val);
+        if (mode === "group") updateItemsGroup(activeTab, selectedItems, val);
+        if (mode === "subgroup") setItemsSubgroup(activeTab, selectedItems, val);
+        if (mode === "tags") addItemsTags(activeTab, selectedItems, parseTags(val));
 
-        setGroupInput({ isOpen: false, value: "" });
+        closeBulk();
         setSelectedItems([]);
     }
 
@@ -55,31 +71,33 @@ export function PromptSetup() {
                             {selectedItems.length} Selected
                         </span>
                         <div className="flex gap-2 items-center">
-                            {groupInput.isOpen ? (
+                            {groupInput.mode ? (
                                 <div className="flex items-center gap-2">
                                     <input
                                         autoFocus
                                         value={groupInput.value}
-                                        onChange={e => setGroupInput({ isOpen: true, value: e.target.value })}
-                                        placeholder="Subgroup Name..."
-                                        className="text-xs bg-dark-3 border border-dark-4 text-white px-2 py-1.5 rounded-lg outline-none focus:border-accent-blue w-32"
+                                        onChange={e => setGroupInput({ mode: groupInput.mode, value: e.target.value })}
+                                        placeholder={bulkLabels[groupInput.mode].placeholder}
+                                        className="text-xs bg-dark-3 border border-dark-4 text-white px-2 py-1.5 rounded-lg outline-none focus:border-accent-blue w-40"
                                         onKeyDown={e => {
-                                            if (e.key === 'Enter') handleGroupSelected();
-                                            if (e.key === 'Escape') setGroupInput({ isOpen: false, value: "" });
+                                            if (e.key === 'Enter') handleBulkApply();
+                                            if (e.key === 'Escape') closeBulk();
                                         }}
                                     />
-                                    <button onClick={handleGroupSelected} className="text-xs bg-accent-blue hover:bg-accent-blue-hover text-white px-3 py-1.5 rounded-lg transition-colors font-medium shadow-sm">
+                                    <button onClick={handleBulkApply} className="text-xs bg-accent-blue hover:bg-accent-blue-hover text-white px-3 py-1.5 rounded-lg transition-colors font-medium shadow-sm">
                                         Save
                                     </button>
-                                    <button onClick={() => setGroupInput({ isOpen: false, value: "" })} className="text-xs bg-dark-4 hover:bg-dark-5 text-light-3 px-2 py-1.5 rounded-lg transition-colors">
+                                    <button onClick={closeBulk} className="text-xs bg-dark-4 hover:bg-dark-5 text-light-3 px-2 py-1.5 rounded-lg transition-colors">
                                         Cancel
                                     </button>
                                 </div>
                             ) : (
                                 <>
-                                    <button onClick={() => setGroupInput({ isOpen: true, value: "" })} className="text-xs bg-accent-blue hover:bg-accent-blue-hover text-white px-3 py-1.5 rounded-lg transition-colors font-medium shadow-sm whitespace-nowrap">
-                                        Add to Subgroup
-                                    </button>
+                                    {(Object.keys(bulkLabels) as BulkMode[]).map(mode => (
+                                        <button key={mode} onClick={() => setGroupInput({ mode, value: "" })} className="text-xs bg-accent-blue hover:bg-accent-blue-hover text-white px-3 py-1.5 rounded-lg transition-colors font-medium shadow-sm whitespace-nowrap">
+                                            {bulkLabels[mode].button}
+                                        </button>
+                                    ))}
                                     <button onClick={() => setSelectedItems([])} className="text-xs bg-dark-4 hover:bg-dark-5 text-light-3 px-3 py-1.5 rounded-lg transition-colors">
                                         Clear
                                     </button>
@@ -98,7 +116,7 @@ export function PromptSetup() {
                         onClick={() => {
                             setActiveTab(tab.id);
                             setSelectedItems([]);
-                            setGroupInput({ isOpen: false, value: "" });
+                            closeBulk();
                         }}
                         className={cn(
                             "flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap",
