@@ -104,8 +104,9 @@ export function Settings() {
                         {sync.isGuest ? (
                             <div className="flex flex-col items-center justify-center p-6 bg-dark-3/30 rounded-xl border border-dark-3 text-center">
                                 <Cloud className="w-8 h-8 text-light-4 mb-3" />
-                                <h3 className="text-white font-medium mb-1">Cloud Sync is Disabled</h3>
-                                <p className="text-sm text-light-4 mb-6 max-w-sm">You are currently using SessionSmith as a guest. Sign in with Google to automatically back up your prompts and settings.</p>
+                                <h3 className="text-white font-medium mb-1">You're in Guest Mode</h3>
+                                <p className="text-sm text-light-4 mb-3 max-w-sm">Cloud sync is off. Your data is only saved in this browser.</p>
+                                <p className="text-sm text-light-4 mb-6 max-w-sm">Signing in with Google will <span className="text-white font-medium">exit Guest Mode</span> and turn on automatic backup to your Google Drive. Your current prompts and templates stay as they are.</p>
                                 <button
                                     onClick={sync.login}
                                     className="rounded-xl bg-white text-dark-1 px-6 py-2.5 text-sm font-semibold hover:bg-light-2 transition-colors flex items-center justify-center gap-2"
@@ -116,7 +117,7 @@ export function Settings() {
                                         <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
                                         <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                                     </svg>
-                                    Sign in with Google
+                                    Exit Guest Mode &amp; Sign in with Google
                                 </button>
                             </div>
                         ) : (

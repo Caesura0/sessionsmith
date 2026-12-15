@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import type { ReactNode } from "react";
 import { useGoogleLogin } from "@react-oauth/google";
+import { toast } from "sonner";
 import { pushToDrive, pullFromDrive, clearSyncState, DriveAuthError } from "../utils/googleDriveSync";
 import { exportAllAppData, importAllAppData } from "../utils/appDataSync";
 import { useAppStore } from "../store/store";
@@ -73,6 +74,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const googleLogin = useGoogleLogin({
         onSuccess: async (tokenResponse) => {
             setToken(tokenResponse.access_token);
+            // Signing in from guest mode upgrades the session to a synced one.
+            if (localStorage.getItem(GUEST_KEY) === "true") {
+                toast.success("Guest Mode is off. You're signed in with Google and cloud sync is on.");
+            }
+            setIsGuest(false);
+            localStorage.removeItem(GUEST_KEY);
             // Default Google Implicit flow tokens expire in 3600 seconds (1 hour)
             const expiresInMs = (tokenResponse.expires_in || 3600) * 1000;
             localStorage.setItem(TOKEN_KEY, tokenResponse.access_token);
