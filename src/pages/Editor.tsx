@@ -12,6 +12,8 @@ import { copyNoteToClipboard } from "../utils/clipboard";
 import { buildNoteHTML } from "../utils/noteFormat"; // for preview
 import { toast } from "sonner";
 import { useModalStore } from "../store/modalStore";
+import { PromptEditDialog } from "../components/PromptEditDialog";
+import { collectGroups, collectTags } from "../utils/promptView";
 
 export function Editor() {
     const { template } = useNoteTemplate();
@@ -38,6 +40,7 @@ export function Editor() {
     }, [template, library, cleanDeletedSelections]);
 
     const [picker, setPicker] = useState<null | { id: string; label: string }>(null);
+    const [editing, setEditing] = useState<null | { sectionId: string; itemId: string }>(null);
     const [showPreview, setShowPreview] = useState(false);
 
     const { mode, durationMinutes, nextSessionISO, nextSessionMode } = note.meta;
@@ -118,7 +121,7 @@ export function Editor() {
     function renderChips(sectionId: string, label: string) {
         const ids = note.selections[sectionId] || [];
         if (ids.length === 0) {
-            return <div className="text-light-4 mt-2 font-normal text-sm italic">Click anywhere in this box to select {label.toLowerCase()}...</div>;
+            return <div className="text-light-4 mt-2 font-normal text-sm italic">Click this box or its heading to select {label.toLowerCase()}...</div>;
         }
 
         return (
@@ -128,27 +131,27 @@ export function Editor() {
                     return (
                         <div key={id} className="group relative flex items-center justify-between rounded-xl bg-dark-4 border border-border-subtle px-4 py-3 w-full transition-all hover:bg-dark-3 hover:border-white/10 shadow-sm">
                             <span className="flex-1 pr-4 text-sm font-medium text-light-2">{resolvedLabel}</span>
-                            <div className="hidden group-hover:flex items-center gap-1 opacity-80 pl-3 border-l border-border-subtle">
+                            <div className="flex items-center gap-1 pl-3 border-l border-border-subtle opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity">
                                 <button
+                                    type="button"
                                     onClick={(e) => { e.stopPropagation(); moveSelection(sectionId, index, "up"); }}
-                                    className="p-1.5 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Move up"
-                                ><ArrowUp className="w-4 h-4" /></button>
+                                    className="p-2 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Move up" aria-label={`Move "${resolvedLabel}" up`}
+                                ><ArrowUp className="w-4 h-4" aria-hidden="true" /></button>
                                 <button
+                                    type="button"
                                     onClick={(e) => { e.stopPropagation(); moveSelection(sectionId, index, "down"); }}
-                                    className="p-1.5 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Move down"
-                                ><ArrowDown className="w-4 h-4" /></button>
+                                    className="p-2 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Move down" aria-label={`Move "${resolvedLabel}" down`}
+                                ><ArrowDown className="w-4 h-4" aria-hidden="true" /></button>
                                 <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        const newLabel = window.prompt("Edit label:", resolvedLabel);
-                                        if (newLabel && newLabel.trim()) updateItem(sectionId, id, { label: newLabel.trim() });
-                                    }}
-                                    className="p-1.5 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Edit text"
-                                ><Edit3 className="w-4 h-4" /></button>
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setEditing({ sectionId, itemId: id }); }}
+                                    className="p-2 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Edit prompt" aria-label={`Edit "${resolvedLabel}"`}
+                                ><Edit3 className="w-4 h-4" aria-hidden="true" /></button>
                                 <button
+                                    type="button"
                                     onClick={(e) => { e.stopPropagation(); toggleSelection(sectionId, id); }}
-                                    className="p-1.5 hover:text-red-400 hover:bg-red-500/20 rounded-lg text-red-500 transition-colors cursor-pointer ml-1" title="Remove"
-                                ><Trash2 className="w-4 h-4" /></button>
+                                    className="p-2 hover:text-red-400 hover:bg-red-500/20 rounded-lg text-red-500 transition-colors cursor-pointer ml-1" title="Remove from note" aria-label={`Remove "${resolvedLabel}" from note`}
+                                ><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
                             </div>
                         </div>
                     );
@@ -167,7 +170,7 @@ export function Editor() {
                 <div className="flex items-center gap-2 print:hidden backdrop-blur-md bg-dark-3/80 rounded-2xl p-1.5 border border-border-subtle shadow-lg">
                     <button
                         onClick={handleCopy}
-                        className="rounded-xl flex items-center gap-2 bg-accent-blue px-4 py-2 text-sm font-medium text-white hover:bg-accent-blue-hover transition-colors focus:ring-2 focus:ring-accent-blue focus:outline-none"
+                        className="rounded-xl flex items-center gap-2 bg-accent-solid px-4 py-2 text-sm font-medium text-white hover:bg-accent-solid-hover transition-colors focus:ring-2 focus:ring-accent-blue focus:outline-none"
                     >
                         <Copy className="w-4 h-4" /> Copy
                     </button>
@@ -207,12 +210,13 @@ export function Editor() {
                         return (
                             <section key={field.id} className="rounded-2xl border border-white/5 glass overflow-hidden shadow-sm transition-all duration-300 focus-within:border-accent-purple focus-within:ring-1 focus-within:ring-accent-purple focus-within:shadow-[var(--shadow-glow-purple)]">
                                 <div className="px-5 py-3 border-b border-white/5 bg-white/5 flex items-center justify-between">
-                                    <span className="text-sm font-medium text-white">{field.label}</span>
+                                    <span className="text-sm font-medium text-light-1">{field.label}</span>
                                 </div>
                                 <textarea
                                     value={val}
                                     onChange={(e) => setFreeText(field.id, e.target.value)}
-                                    className="w-full bg-transparent p-5 text-sm outline-none resize-y min-h-[120px] text-light-2 placeholder:text-dark-5"
+                                    aria-label={field.label}
+                                    className="w-full bg-transparent p-5 text-sm outline-none resize-y min-h-[120px] text-light-2 placeholder:text-light-4"
                                     placeholder={`Type the ${field.label.toLowerCase()}…`}
                                 />
                             </section>
@@ -225,10 +229,15 @@ export function Editor() {
                                 className="rounded-2xl border border-white/5 glass shadow-sm transition-all duration-300 hover:border-white/20 hover:bg-white/5 cursor-pointer overflow-hidden group active:scale-[0.99]"
                                 onClick={() => setPicker({ id: field.id, label: field.label })}
                             >
-                                <div className="px-5 py-3 border-b border-white/5 bg-white/5 flex items-center justify-between transition-colors">
-                                    <span className="text-sm font-medium text-white group-hover:text-accent-purple transition-colors">{field.label}</span>
+                                <button
+                                    type="button"
+                                    aria-haspopup="dialog"
+                                    onClick={() => setPicker({ id: field.id, label: field.label })}
+                                    className="w-full px-5 py-3 border-b border-white/5 bg-white/5 flex items-center justify-between text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-purple"
+                                >
+                                    <span className="text-sm font-medium text-light-1 group-hover:text-accent-purple transition-colors">{field.label}</span>
                                     <span className="text-xs font-medium bg-dark-4 text-light-4 px-2 py-0.5 rounded-full">{selectedCount} selected</span>
-                                </div>
+                                </button>
                                 <div className="p-5">
                                     {renderChips(field.id, field.label)}
                                 </div>
@@ -239,18 +248,18 @@ export function Editor() {
                 })}
 
                 <section className="rounded-2xl border border-white/5 glass overflow-hidden shadow-sm transition-all duration-300 focus-within:border-accent-purple focus-within:ring-1 focus-within:ring-accent-purple focus-within:shadow-[var(--shadow-glow-purple)] flex flex-col sm:flex-row sm:items-center justify-between p-5 gap-4">
-                    <span className="text-sm font-medium text-white">Next session</span>
+                    <span className="text-sm font-medium text-light-1">Next session</span>
                     <div className="flex gap-2 flex-wrap sm:flex-nowrap">
                         <input
                             type="date"
                             value={nextSessionISO || ""}
                             onChange={(e) => setMeta({ nextSessionISO: e.target.value })}
-                            className="rounded-xl border border-white/10 bg-black/20 hover:bg-black/40 px-4 py-2 text-base font-medium text-white outline-none cursor-pointer focus:border-accent-purple focus:ring-1 focus:ring-accent-purple transition-colors shadow-sm w-full sm:w-auto min-h-[44px] backdrop-blur-md [color-scheme:dark]"
+                            className="rounded-xl border border-white/10 bg-black/20 hover:bg-black/40 px-4 py-2 text-base font-medium text-light-1 outline-none cursor-pointer focus:border-accent-purple focus:ring-1 focus:ring-accent-purple transition-colors shadow-sm w-full sm:w-auto min-h-[44px] backdrop-blur-md [color-scheme:dark]"
                         />
                         <select
                             value={nextSessionMode || ""}
                             onChange={(e) => setMeta({ nextSessionMode: e.target.value })}
-                            className="rounded-xl border border-white/10 bg-black/20 hover:bg-black/40 px-4 py-2 text-base font-medium text-white outline-none cursor-pointer focus:border-accent-purple focus:ring-1 focus:ring-accent-purple transition-colors shadow-sm w-full sm:w-auto min-h-[44px] backdrop-blur-md [color-scheme:dark]"
+                            className="rounded-xl border border-white/10 bg-black/20 hover:bg-black/40 px-4 py-2 text-base font-medium text-light-1 outline-none cursor-pointer focus:border-accent-purple focus:ring-1 focus:ring-accent-purple transition-colors shadow-sm w-full sm:w-auto min-h-[44px] backdrop-blur-md [color-scheme:dark]"
                             aria-label="Next session mode"
                         >
                             {sessionModes.map(opt => (
@@ -285,6 +294,22 @@ export function Editor() {
             </div>
 
             <PrintableNote data={noteData} />
+
+            {editing && (() => {
+                const items = library.sections[editing.sectionId]?.items ?? [];
+                const item = items.find((i) => i.id === editing.itemId);
+                if (!item) return null;
+                return (
+                    <PromptEditDialog
+                        item={item}
+                        groups={collectGroups(items).filter((g) => g !== "Other")}
+                        subgroups={Array.from(new Set(items.map((i) => i.subgroup).filter((x): x is string => !!x))).sort()}
+                        allTags={collectTags(items)}
+                        onSave={(patch) => { updateItem(editing.sectionId, editing.itemId, patch); setEditing(null); }}
+                        onClose={() => setEditing(null)}
+                    />
+                );
+            })()}
 
             {picker && (
                 <FullScreenPicker

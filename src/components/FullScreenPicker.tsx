@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useLockBodyScroll } from "../hooks/useLockBodyScroll";
 import type { PromptSectionKey } from "../dataDictionary";
 import { PromptList } from "./PromptList";
+import { useDialogA11y } from "../hooks/useDialogA11y";
 
 type Props = {
   title: string;
@@ -22,25 +23,24 @@ export function FullScreenPicker({
 
   const [local, setLocal] = useState<string[]>(selected);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      // PromptList internal editing uses Escape, so only close if we aren't editing. 
-      // But Since PromptList handles its own Escape, it stops propagation. 
-      // If we made it here, no input stopped it.
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  // Focus trap, Escape to close, and focus return. Nested dialogs (edit/confirm)
+  // handle their own Escape and stop it from reaching this container.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-dark-1/95 backdrop-blur-xl text-light-1 text-left animate-in fade-in duration-300">
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex flex-col bg-dark-1/95 backdrop-blur-xl text-light-1 text-left animate-in fade-in duration-300">
       <div className="sticky top-0 border-b border-border-subtle bg-dark-3/80 backdrop-blur z-20">
         <div className="flex max-w-5xl items-center gap-2 px-4 py-3 sm:px-6">
           <button
             onClick={onClose}
             className="rounded-xl border border-border-subtle bg-dark-4/50 px-4 py-2 text-sm text-light-4 hover:bg-dark-4 hover:text-light-1 transition-colors"
-            aria-label="Close"
+           
           >
             Cancel
           </button>
@@ -56,7 +56,7 @@ export function FullScreenPicker({
           </button>
           <button
             onClick={() => onSave(local)}
-            className="rounded-xl bg-accent-blue px-5 py-2 text-sm font-semibold text-white hover:bg-accent-blue-hover shadow-[var(--shadow-glow)] transition-all"
+            className="rounded-xl bg-accent-solid px-5 py-2 text-sm font-semibold text-white hover:bg-accent-solid-hover shadow-[var(--shadow-glow)] transition-all"
           >
             Done
           </button>

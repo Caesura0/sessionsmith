@@ -50,7 +50,7 @@ export function VisualThemes() {
             <header className="space-y-2">
                 <div className="flex items-center gap-3 text-accent-purple mb-2">
                     <Palette className="w-8 h-8" />
-                    <h1 className="text-3xl font-bold tracking-tight text-white">Visual Themes</h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-light-1">Visual Themes</h1>
                 </div>
                 <p className="text-light-4 text-lg">Personalize your SessionSmith experience with a curated color palette.</p>
             </header>
@@ -72,12 +72,12 @@ export function VisualThemes() {
                             <div className="space-y-4 relative z-10">
                                 <div className={cn(
                                     "h-12 w-12 rounded-xl flex items-center justify-center transition-colors",
-                                    theme === t.id ? "bg-accent-purple text-white" : "bg-dark-3 text-light-4 group-hover:text-white"
+                                    theme === t.id ? "bg-accent-purple text-white" : "bg-dark-3 text-light-4 group-hover:text-light-1"
                                 )}>
                                     <t.icon className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-semibold text-white group-hover:text-accent-purple transition-colors flex items-center gap-2">
+                                    <h3 className="text-lg font-semibold text-light-1 group-hover:text-accent-purple transition-colors flex items-center gap-2">
                                         {t.label}
                                         {theme === t.id && <Check className="w-4 h-4" />}
                                     </h3>

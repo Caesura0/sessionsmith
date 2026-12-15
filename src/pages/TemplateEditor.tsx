@@ -63,7 +63,7 @@ function SortableFieldItem({
         >
             <div className="flex items-center gap-3">
                 <button
-                    className="p-1 cursor-grab active:cursor-grabbing text-dark-5 hover:text-light-3 transition-colors"
+                    className="p-1 cursor-grab active:cursor-grabbing text-light-4 hover:text-light-3 transition-colors"
                     {...attributes}
                     {...listeners}
                 >
@@ -71,13 +71,13 @@ function SortableFieldItem({
                 </button>
                 <div className="p-2 rounded-lg bg-dark-4 flex items-center justify-center">
                     {field.isHidden ? (
-                        <EyeOff className="w-4 h-4 text-dark-5" />
+                        <EyeOff className="w-4 h-4 text-light-4" />
                     ) : (
                         <Icon className={cn("w-4 h-4", isFreeText ? "text-blue-400" : "text-green-400")} />
                     )}
                 </div>
                 <div className="flex flex-col">
-                    <div className={cn("text-base font-bold tracking-tight", field.isHidden ? "text-light-5 line-through decoration-dark-4" : "text-white")}>
+                    <div className={cn("text-base font-bold tracking-tight", field.isHidden ? "text-light-4 line-through decoration-dark-4" : "text-light-1")}>
                         {field.label}
                         {field.isHidden && <span className="ml-2 px-2 py-0.5 rounded-md bg-red-500/10 border border-red-500/20 text-[10px] text-red-400 font-medium uppercase tracking-wider no-underline align-middle">Hidden</span>}
                     </div>
@@ -93,7 +93,7 @@ function SortableFieldItem({
             <div className="flex items-center gap-1 opacity-80">
                 <button
                     onClick={() => onToggleVisibility(field.id)}
-                    className="p-1.5 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
                     title={field.isHidden ? "Show Section" : "Hide Section"}
                 >
                     {field.isHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -105,7 +105,7 @@ function SortableFieldItem({
                             onEdit(field.id, newLabel.trim());
                         }
                     }}
-                    className="p-1.5 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
                     title="Rename"
                 >
                     <Edit3 className="w-4 h-4" />
@@ -171,12 +171,12 @@ export function TemplateEditor() {
             <section className="rounded-2xl border border-dark-3 bg-dark-2 overflow-hidden shadow-lg p-6">
                 <div className="flex items-center justify-between mb-6">
                     <div>
-                        <h2 className="text-lg font-semibold text-white">Active Sections</h2>
+                        <h2 className="text-lg font-semibold text-light-1">Active Sections</h2>
                         <p className="text-sm text-light-4 mt-1">Drag to reorder. Changes apply immediately to new and existing notes.</p>
                     </div>
                     <button
                         onClick={() => setIsAdding(true)}
-                        className="rounded-xl bg-accent-blue text-white px-4 py-2 text-sm font-medium hover:bg-accent-blue-hover transition-colors focus:ring-2 focus:ring-accent-blue focus:outline-none flex items-center gap-2"
+                        className="rounded-xl bg-accent-solid text-white px-4 py-2 text-sm font-medium hover:bg-accent-solid-hover transition-colors focus:ring-2 focus:ring-accent-blue focus:outline-none flex items-center gap-2"
                         disabled={isAdding}
                     >
                         <Plus className="w-4 h-4" /> Add Section
@@ -190,7 +190,7 @@ export function TemplateEditor() {
                                 autoFocus
                                 type="text"
                                 placeholder="Section Name (e.g. 'Goals', 'Homework')"
-                                className="flex-1 rounded-xl bg-dark-3 border border-dark-4 px-4 py-2.5 text-sm text-white placeholder:text-dark-5 focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue"
+                                className="flex-1 rounded-xl bg-dark-3 border border-dark-4 px-4 py-2.5 text-sm text-light-1 placeholder:text-light-4 focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue"
                                 value={newLabel}
                                 onChange={(e) => setNewLabel(e.target.value)}
                                 onKeyDown={(e) => {
@@ -201,7 +201,7 @@ export function TemplateEditor() {
                             <select
                                 value={newType}
                                 onChange={(e) => setNewType(e.target.value as TemplateFieldType)}
-                                className="rounded-xl bg-dark-3 border border-dark-4 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue cursor-pointer"
+                                className="rounded-xl bg-dark-3 border border-dark-4 px-4 py-2.5 text-sm text-light-1 focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue cursor-pointer"
                             >
                                 <option value="freetext">Free Text Box</option>
                                 <option value="prompt-list">Prompt Library List</option>
@@ -209,13 +209,13 @@ export function TemplateEditor() {
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={handleAdd}
-                                    className="rounded-xl bg-accent-blue text-white px-4 py-2.5 text-sm font-medium hover:bg-accent-blue-hover transition-colors"
+                                    className="rounded-xl bg-accent-solid text-white px-4 py-2.5 text-sm font-medium hover:bg-accent-solid-hover transition-colors"
                                 >
                                     Save
                                 </button>
                                 <button
                                     onClick={() => setIsAdding(false)}
-                                    className="rounded-xl bg-dark-4 text-light-3 px-4 py-2.5 text-sm font-medium hover:bg-dark-5 hover:text-white transition-colors"
+                                    className="rounded-xl bg-dark-4 text-light-3 px-4 py-2.5 text-sm font-medium hover:bg-dark-5 hover:text-light-1 transition-colors"
                                 >
                                     Cancel
                                 </button>

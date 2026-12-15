@@ -99,11 +99,11 @@ function SortablePickerItem({
                     <div className="flex items-center space-x-1 pr-3 pl-2 border-l border-border-subtle bg-dark-3/50 backdrop-blur-sm">
                         {!reorderDisabled && (
                             <>
-                                <button onClick={(e) => { e.stopPropagation(); moveItem(section, opt.id, "up", true); }} className="p-1 hover:bg-white/10 hover:text-white rounded flex items-center justify-center w-7 h-7 transition-colors" title="Move up">↑</button>
-                                <button onClick={(e) => { e.stopPropagation(); moveItem(section, opt.id, "down", true); }} className="p-1 hover:bg-white/10 hover:text-white rounded flex items-center justify-center w-7 h-7 transition-colors" title="Move down">↓</button>
+                                <button onClick={(e) => { e.stopPropagation(); moveItem(section, opt.id, "up", true); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-7 h-7 transition-colors" title="Move up">↑</button>
+                                <button onClick={(e) => { e.stopPropagation(); moveItem(section, opt.id, "down", true); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-7 h-7 transition-colors" title="Move down">↓</button>
                             </>
                         )}
-                        <button onClick={(e) => { e.stopPropagation(); handleEditStart(opt); }} className="p-1 hover:bg-white/10 hover:text-white rounded flex items-center justify-center w-7 h-7 transition-colors" title="Edit prompt, group and tags">✎</button>
+                        <button onClick={(e) => { e.stopPropagation(); handleEditStart(opt); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-7 h-7 transition-colors" title="Edit prompt, group and tags">✎</button>
                         {opt.isCustom && (
                             <button onClick={(e) => { e.stopPropagation(); handleDelete(opt.id); }} className="p-1 hover:bg-red-500/20 text-red-400 hover:text-red-500 rounded flex items-center justify-center w-7 h-7 transition-colors" title="Delete">✕</button>
                         )}
@@ -264,13 +264,13 @@ export function PromptList({ section, selected, onChange, hideControls }: Prompt
                             }
                         }}
                         placeholder="Search limits, add missing prompts..."
-                        className="w-full rounded-2xl border border-border-subtle bg-dark-4 pl-10 pr-4 py-2.5 text-sm text-light-1 outline-none placeholder:text-dark-5 focus:border-accent-blue/50 focus:ring-1 focus:ring-accent-blue/50 transition-all shadow-sm"
+                        className="w-full rounded-2xl border border-border-subtle bg-dark-4 pl-10 pr-4 py-2.5 text-sm text-light-1 outline-none placeholder:text-light-4 focus:border-accent-blue/50 focus:ring-1 focus:ring-accent-blue/50 transition-all shadow-sm"
                     />
                     {isSearchActive && (
                         <button
                             onClick={handleAddFromQuery}
                             disabled={!query.trim()}
-                            className="absolute inset-y-1.5 right-1.5 rounded-xl bg-accent-blue text-white px-3 py-1 text-xs font-medium hover:bg-accent-blue-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-white flex items-center gap-1"
+                            className="absolute inset-y-1.5 right-1.5 rounded-xl bg-accent-solid text-white px-3 py-1 text-xs font-medium hover:bg-accent-solid-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-white flex items-center gap-1"
                             title="Add as new option"
                         >
                             <Plus className="w-3 h-3" /> Add String
@@ -324,12 +324,12 @@ export function PromptList({ section, selected, onChange, hideControls }: Prompt
                         <button
                             type="button"
                             onClick={() => { setFilters(EMPTY_FILTERS); setSort("manual"); }}
-                            className="inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-dark-5 hover:text-white transition-colors"
+                            className="inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-light-4 hover:text-light-1 transition-colors"
                         >
                             <X className="w-3 h-3" /> Reset
                         </button>
                     )}
-                    <span className="text-dark-5">{filtered.length} of {allOptions.length}</span>
+                    <span className="text-light-4">{filtered.length} of {allOptions.length}</span>
                 </div>
             </div>
 
@@ -397,7 +397,7 @@ export function PromptList({ section, selected, onChange, hideControls }: Prompt
                     );
                 })}
                 {filtered.length === 0 && (
-                    <div className="text-center py-10 px-4 text-dark-5 rounded-2xl border border-dashed border-dark-4">
+                    <div className="text-center py-10 px-4 text-light-4 rounded-2xl border border-dashed border-dark-4">
                         <p>No prompts found.</p>
                         {isSearchActive && (
                             <p className="mt-1">Press <kbd className="bg-dark-3 px-1.5 py-0.5 rounded text-[10px] text-light-4">Enter</kbd> to add "{query}" to the library.</p>

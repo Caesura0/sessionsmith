@@ -33,7 +33,7 @@ export function Layout() {
                     "flex items-center justify-center sm:justify-start px-3 py-3 rounded-xl transition-all duration-200 group cursor-pointer",
                     isActive
                         ? "bg-accent-blue/10 text-accent-blue font-medium shadow-sm border border-accent-blue/20"
-                        : "text-light-4 hover:bg-dark-3 hover:text-white border border-transparent"
+                        : "text-light-4 hover:bg-dark-3 hover:text-light-1 border border-transparent"
                 )}
             >
                 <link.icon className={cn("w-5 h-5 transition-transform duration-200", isActive ? "scale-110" : "group-hover:scale-110")} />
@@ -57,20 +57,20 @@ export function Layout() {
         <div className="flex h-screen w-full text-light-2 overflow-hidden theme-transition">
             {/* Sidebar */}
             <aside className="w-[4.5rem] sm:w-64 border-r border-dark-3 bg-dark-2 flex flex-col shrink-0 transition-all duration-300">
-                <div className="h-16 flex items-center justify-center sm:justify-start sm:px-6 border-b border-dark-3 text-white">
+                <div className="h-16 flex items-center justify-center sm:justify-start sm:px-6 border-b border-dark-3 text-light-1">
                     <CopyPlus className="w-6 h-6 text-accent-blue" />
                     <span className="ml-3 font-semibold text-lg hidden sm:block tracking-wide">SessionSmith</span>
                 </div>
 
                 <nav className="flex-1 flex flex-col gap-6 p-3 overflow-y-auto mt-2">
                     <div className="flex flex-col gap-2">
-                        <div className="hidden sm:block text-xs font-semibold text-dark-5 uppercase tracking-wider px-3 mb-1">Menu</div>
+                        <div className="hidden sm:block text-xs font-semibold text-light-4 uppercase tracking-wider px-3 mb-1">Menu</div>
                         {primaryLinks.map((link) => <NavLink key={link.href} link={link} />)}
                     </div>
                 </nav>
 
                 <div className="p-3 border-t border-dark-3 w-full flex flex-col gap-2">
-                    <div className="hidden sm:block text-xs font-semibold text-dark-5 uppercase tracking-wider px-3 mb-1">Configuration</div>
+                    <div className="hidden sm:block text-xs font-semibold text-light-4 uppercase tracking-wider px-3 mb-1">Configuration</div>
                     {configLinks.map((link) => <NavLink key={link.href} link={link} />)}
                 </div>
 

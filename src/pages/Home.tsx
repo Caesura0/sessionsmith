@@ -10,7 +10,7 @@ export function Home() {
     return (
         <div className="space-y-8 max-w-3xl">
             <header className="space-y-2">
-                <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-2">Good morning, Clinician.</h1>
+                <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-light-1 mb-2">Good morning, Clinician.</h1>
                 <p className="text-light-4 text-lg">Ready to write your next session note?</p>
             </header>
 
@@ -24,7 +24,7 @@ export function Home() {
                         <div className="h-12 w-12 rounded-xl bg-accent-blue/20 flex items-center justify-center mb-4 text-accent-blue">
                             <PenLine className="w-6 h-6" />
                         </div>
-                        <h2 className="text-xl font-semibold text-white mb-2 group-hover:text-accent-blue transition-colors">Start a Draft</h2>
+                        <h2 className="text-xl font-semibold text-light-1 mb-2 group-hover:text-accent-blue transition-colors">Start a Draft</h2>
                         <p className="text-light-4 text-sm mb-6">Open the editor to compose a new session note with your custom prompts.</p>
                         <div className="flex items-center text-sm font-medium text-accent-blue">
                             Open Editor <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
@@ -41,7 +41,7 @@ export function Home() {
                         <div className="h-12 w-12 rounded-xl bg-accent-purple/20 flex items-center justify-center mb-4 text-accent-purple">
                             <Settings className="w-6 h-6" />
                         </div>
-                        <h2 className="text-xl font-semibold text-white mb-2 group-hover:text-accent-purple transition-colors">Manage Prompts</h2>
+                        <h2 className="text-xl font-semibold text-light-1 mb-2 group-hover:text-accent-purple transition-colors">Manage Prompts</h2>
                         <p className="text-light-4 text-sm mb-6">You have {freeTextCount} free text and {dropDownCount} drop down lists configured.</p>
                         <div className="flex items-center text-sm font-medium text-accent-purple">
                             Open Settings <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />

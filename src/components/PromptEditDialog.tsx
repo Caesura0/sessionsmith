@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PromptItem } from "../dataDictionary";
 import type { LibraryItemPatch } from "../store/store";
 import { formatTags, parseTags } from "../utils/promptTags";
+import { useDialogA11y } from "../hooks/useDialogA11y";
 
 type Props = {
     item: PromptItem;
@@ -14,7 +15,7 @@ type Props = {
 };
 
 const inputClass =
-    "w-full rounded-xl border border-border-subtle bg-dark-3 px-3 py-2 text-sm text-light-1 outline-none placeholder:text-dark-5 focus:border-accent-blue/60 focus:ring-1 focus:ring-accent-blue/50";
+    "w-full rounded-xl border border-border-subtle bg-dark-3 px-3 py-2 text-sm text-light-1 outline-none placeholder:text-light-4 focus:border-accent-blue/60 focus:ring-1 focus:ring-accent-blue/50";
 
 /** Modal editor for one prompt: text, header, subheader, tags and description. */
 export function PromptEditDialog({ item, groups, subgroups, allTags, onSave, onClose }: Props) {
@@ -23,6 +24,9 @@ export function PromptEditDialog({ item, groups, subgroups, allTags, onSave, onC
     const [subgroup, setSubgroup] = useState(item.subgroup ?? "");
     const [tags, setTags] = useState(formatTags(item.tags));
     const [description, setDescription] = useState(item.description ?? "");
+
+    const dialogRef = useRef<HTMLDivElement>(null);
+    useDialogA11y(dialogRef, onClose);
 
     const canSave = label.trim().length > 0;
 
@@ -35,21 +39,16 @@ export function PromptEditDialog({ item, groups, subgroups, allTags, onSave, onC
         <div
             className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
             onClick={onClose}
-            onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                    e.stopPropagation();
-                    onClose();
-                }
-            }}
         >
             <div
+                ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Edit prompt"
+                aria-labelledby="edit-prompt-title"
                 className="w-full max-w-lg rounded-2xl border border-white/10 bg-dark-2 p-6 shadow-2xl space-y-4 text-left"
                 onClick={(e) => e.stopPropagation()}
             >
-                <h2 className="text-lg font-semibold text-white">Edit prompt</h2>
+                <h2 id="edit-prompt-title" className="text-lg font-semibold text-light-1">Edit prompt</h2>
 
                 <label className="block space-y-1">
                     <span className="text-xs font-medium text-light-4">Text</span>
@@ -101,7 +100,7 @@ export function PromptEditDialog({ item, groups, subgroups, allTags, onSave, onC
                         type="button"
                         onClick={save}
                         disabled={!canSave}
-                        className="rounded-xl bg-accent-blue px-5 py-2 text-sm font-semibold text-white hover:bg-accent-blue-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="rounded-xl bg-accent-solid px-5 py-2 text-sm font-semibold text-white hover:bg-accent-solid-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                         Save
                     </button>

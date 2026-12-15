@@ -27,6 +27,8 @@
   --text-dim: #3f3f46;
 
   --accent-primary: #3b82f6;
+  --accent-solid: #2563eb; /* white text on this passes WCAG AA */
+  --accent-solid-hover: #1d4ed8;
   --accent-primary-hover: #2563eb;
   --accent-secondary: #8b5cf6;
 
@@ -36,6 +38,9 @@
 
 /* Light Theme Overrides */
 .theme-light {
+  --color-red-400: #b91c1c;
+  --color-red-500: #b91c1c;
+  --color-green-500: #15803d;
   --bg-app: #ffffff;
   --bg-gradient: radial-gradient(circle at top right, #ffffff 0%, #f1f5f9 100%);
   --bg-sidebar: #f8f8f8;
@@ -47,10 +52,12 @@
   --text-primary: #09090b;
   --text-secondary: #27272a;
   --text-tertiary: #52525b;
-  --text-muted: #71717a;
+  --text-muted: #5b5b63;
   --text-dim: #a1a1aa;
 
   --accent-primary: #2563eb;
+  --accent-solid: #2563eb; /* white text on this passes WCAG AA */
+  --accent-solid-hover: #1d4ed8;
   --accent-primary-hover: #1d4ed8;
   --accent-secondary: #7c3aed;
 
@@ -71,10 +78,12 @@
   --text-primary: #f8fafc;
   --text-secondary: #f1f5f9;
   --text-tertiary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-muted: #a8b5c7;
   --text-dim: #64748b;
 
   --accent-primary: #38bdf8;
+  --accent-solid: #0369a1; /* white text on this passes WCAG AA */
+  --accent-solid-hover: #075985;
   --accent-primary-hover: #0ea5e9;
   --accent-secondary: #a78bfa;
 
@@ -99,6 +108,8 @@
   --text-dim: #2dd4bf;
 
   --accent-primary: #2dd4bf;
+  --accent-solid: #0f766e; /* white text on this passes WCAG AA */
+  --accent-solid-hover: #115e59;
   --accent-primary-hover: #14b8a6;
   --accent-secondary: #818cf8;
 
@@ -120,10 +131,12 @@
   --text-primary: #f8fafc;
   --text-secondary: #e2e8f0;
   --text-tertiary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #94a3b8;
   --text-dim: #475569;
 
   --accent-primary: #38bdf8;
+  --accent-solid: #0369a1; /* white text on this passes WCAG AA */
+  --accent-solid-hover: #075985;
   /* Sky blue */
   --accent-primary-hover: #0ea5e9;
   --accent-secondary: #f472b6;
@@ -149,6 +162,8 @@
 
   --color-accent-blue: var(--accent-primary);
   --color-accent-blue-hover: var(--accent-primary-hover);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
   --color-accent-purple: var(--accent-secondary);
 
   /* Custom Glows */

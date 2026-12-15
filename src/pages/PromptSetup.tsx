@@ -60,7 +60,7 @@ export function PromptSetup() {
         <div className="space-y-6 max-w-5xl h-[calc(100vh-6rem)] flex flex-col pt-2 pb-6 mx-auto">
             <header className="shrink-0 mb-4 px-1 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">Prompt Setup</h1>
+                    <h1 className="text-3xl font-bold text-light-1 tracking-tight">Prompt Setup</h1>
                     <p className="text-light-4 mt-2">Configure your note sections and manage prompt libraries.</p>
                 </div>
 
@@ -78,13 +78,13 @@ export function PromptSetup() {
                                         value={groupInput.value}
                                         onChange={e => setGroupInput({ mode: groupInput.mode, value: e.target.value })}
                                         placeholder={bulkLabels[groupInput.mode].placeholder}
-                                        className="text-xs bg-dark-3 border border-dark-4 text-white px-2 py-1.5 rounded-lg outline-none focus:border-accent-blue w-40"
+                                        className="text-xs bg-dark-3 border border-dark-4 text-light-1 px-2 py-1.5 rounded-lg outline-none focus:border-accent-blue w-40"
                                         onKeyDown={e => {
                                             if (e.key === 'Enter') handleBulkApply();
                                             if (e.key === 'Escape') closeBulk();
                                         }}
                                     />
-                                    <button onClick={handleBulkApply} className="text-xs bg-accent-blue hover:bg-accent-blue-hover text-white px-3 py-1.5 rounded-lg transition-colors font-medium shadow-sm">
+                                    <button onClick={handleBulkApply} className="text-xs bg-accent-solid hover:bg-accent-solid-hover text-white px-3 py-1.5 rounded-lg transition-colors font-medium shadow-sm">
                                         Save
                                     </button>
                                     <button onClick={closeBulk} className="text-xs bg-dark-4 hover:bg-dark-5 text-light-3 px-2 py-1.5 rounded-lg transition-colors">
@@ -94,7 +94,7 @@ export function PromptSetup() {
                             ) : (
                                 <>
                                     {(Object.keys(bulkLabels) as BulkMode[]).map(mode => (
-                                        <button key={mode} onClick={() => setGroupInput({ mode, value: "" })} className="text-xs bg-accent-blue hover:bg-accent-blue-hover text-white px-3 py-1.5 rounded-lg transition-colors font-medium shadow-sm whitespace-nowrap">
+                                        <button key={mode} onClick={() => setGroupInput({ mode, value: "" })} className="text-xs bg-accent-solid hover:bg-accent-solid-hover text-white px-3 py-1.5 rounded-lg transition-colors font-medium shadow-sm whitespace-nowrap">
                                             {bulkLabels[mode].button}
                                         </button>
                                     ))}
@@ -125,7 +125,7 @@ export function PromptSetup() {
                                 : "text-light-4 hover:bg-dark-3 hover:text-light-2 border border-transparent"
                         )}
                     >
-                        <tab.icon className={cn("w-4 h-4", activeTab === tab.id ? "text-accent-blue" : "text-dark-5")} />
+                        <tab.icon className={cn("w-4 h-4", activeTab === tab.id ? "text-accent-blue" : "text-light-4")} />
                         {tab.label}
                     </button>
                 ))}

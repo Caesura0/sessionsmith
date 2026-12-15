@@ -44,15 +44,15 @@ export function SortableChip({ id, label, onMoveUp, onMoveDown, onEdit, onRemove
             <div className="flex items-center gap-1 opacity-80 pl-2 border-l border-white/10">
                 <button
                     onClick={onMoveUp}
-                    className="p-1 hover:text-white hover:bg-black/20 rounded h-7 w-7 flex items-center justify-center cursor-pointer" title="Move up"
+                    className="p-1 hover:text-light-1 hover:bg-black/20 rounded h-7 w-7 flex items-center justify-center cursor-pointer" title="Move up"
                 >↑</button>
                 <button
                     onClick={onMoveDown}
-                    className="p-1 hover:text-white hover:bg-black/20 rounded h-7 w-7 flex items-center justify-center cursor-pointer" title="Move down"
+                    className="p-1 hover:text-light-1 hover:bg-black/20 rounded h-7 w-7 flex items-center justify-center cursor-pointer" title="Move down"
                 >↓</button>
                 <button
                     onClick={onEdit}
-                    className="p-1 hover:text-white hover:bg-black/20 rounded h-7 w-7 flex items-center justify-center cursor-pointer" title="Edit text"
+                    className="p-1 hover:text-light-1 hover:bg-black/20 rounded h-7 w-7 flex items-center justify-center cursor-pointer" title="Edit text"
                 >✎</button>
                 <button
                     onClick={onRemove}
