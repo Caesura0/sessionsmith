@@ -135,22 +135,22 @@ export function Editor() {
                                 <button
                                     type="button"
                                     onClick={(e) => { e.stopPropagation(); moveSelection(sectionId, index, "up"); }}
-                                    className="p-2 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Move up" aria-label={`Move "${resolvedLabel}" up`}
+                                    className="p-2 pointer-coarse:p-3 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Move up" aria-label={`Move "${resolvedLabel}" up`}
                                 ><ArrowUp className="w-4 h-4" aria-hidden="true" /></button>
                                 <button
                                     type="button"
                                     onClick={(e) => { e.stopPropagation(); moveSelection(sectionId, index, "down"); }}
-                                    className="p-2 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Move down" aria-label={`Move "${resolvedLabel}" down`}
+                                    className="p-2 pointer-coarse:p-3 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Move down" aria-label={`Move "${resolvedLabel}" down`}
                                 ><ArrowDown className="w-4 h-4" aria-hidden="true" /></button>
                                 <button
                                     type="button"
                                     onClick={(e) => { e.stopPropagation(); setEditing({ sectionId, itemId: id }); }}
-                                    className="p-2 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Edit prompt" aria-label={`Edit "${resolvedLabel}"`}
+                                    className="p-2 pointer-coarse:p-3 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Edit prompt" aria-label={`Edit "${resolvedLabel}"`}
                                 ><Edit3 className="w-4 h-4" aria-hidden="true" /></button>
                                 <button
                                     type="button"
                                     onClick={(e) => { e.stopPropagation(); toggleSelection(sectionId, id); }}
-                                    className="p-2 hover:text-red-400 hover:bg-red-500/20 rounded-lg text-red-500 transition-colors cursor-pointer ml-1" title="Remove from note" aria-label={`Remove "${resolvedLabel}" from note`}
+                                    className="p-2 pointer-coarse:p-3 hover:text-red-400 hover:bg-red-500/20 rounded-lg text-red-500 transition-colors cursor-pointer ml-1" title="Remove from note" aria-label={`Remove "${resolvedLabel}" from note`}
                                 ><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
                             </div>
                         </div>

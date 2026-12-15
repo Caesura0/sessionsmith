@@ -181,6 +181,30 @@
   }
 }
 
+/* Visible keyboard focus for controls that don't define their own ring. */
+@layer base {
+  :where(a, button, select, summary, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Respect the OS "reduce motion" setting (spinners are kept: they signal loading). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
 body {
   background: var(--bg-gradient, var(--bg-app)) fixed !important;
   color: var(--text-secondary);

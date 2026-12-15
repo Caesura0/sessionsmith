@@ -19,7 +19,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { usePromptLibrary } from "../hooks/usePromptLibrary";
 import type { PromptSectionKey, PromptItem } from "../dataDictionary";
 import { cn } from "../utils/cn";
-import { Search, Plus, X } from "lucide-react";
+import { Search, Plus, X, Check } from "lucide-react";
 import { useModalStore } from "../store/modalStore";
 import { PromptEditDialog } from "./PromptEditDialog";
 import {
@@ -49,6 +49,8 @@ function SortablePickerItem({
         isDragging,
     } = useSortable({ id: opt.id, disabled: reorderDisabled });
 
+    const short = opt.label.length > 40 ? `${opt.label.slice(0, 40)}…` : opt.label;
+
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
@@ -70,8 +72,9 @@ function SortablePickerItem({
                         {...listeners}
                         className="flex items-center pl-3 pr-1 cursor-grab active:cursor-grabbing text-dark-4 hover:text-light-4 transition-colors"
                         title="Drag to reorder"
+                        aria-label={`Reorder "${short}"`}
                     >
-                        ⋮⋮
+                        <span aria-hidden="true">⋮⋮</span>
                     </div>
                 )}
                 <button
@@ -83,7 +86,14 @@ function SortablePickerItem({
                         reorderDisabled ? "px-4" : "pr-4 pl-1"
                     )}
                 >
-                    <div className="text-sm font-medium">{opt.label}</div>
+                    <div className="flex items-start gap-2">
+                        {active && (
+                            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-accent-solid text-white" aria-hidden="true">
+                                <Check className="h-3 w-3" strokeWidth={3} />
+                            </span>
+                        )}
+                        <div className="text-sm font-medium">{opt.label}</div>
+                    </div>
                     {opt.description && (
                         <div className="mt-0.5 text-xs opacity-70">{opt.description}</div>
                     )}
@@ -99,13 +109,13 @@ function SortablePickerItem({
                     <div className="flex items-center space-x-1 pr-3 pl-2 border-l border-border-subtle bg-dark-3/50 backdrop-blur-sm">
                         {!reorderDisabled && (
                             <>
-                                <button onClick={(e) => { e.stopPropagation(); moveItem(section, opt.id, "up", true); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-7 h-7 transition-colors" title="Move up">↑</button>
-                                <button onClick={(e) => { e.stopPropagation(); moveItem(section, opt.id, "down", true); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-7 h-7 transition-colors" title="Move down">↓</button>
+                                <button onClick={(e) => { e.stopPropagation(); moveItem(section, opt.id, "up", true); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 transition-colors" title="Move up" aria-label={`Move "${short}" up`}><span aria-hidden="true">↑</span></button>
+                                <button onClick={(e) => { e.stopPropagation(); moveItem(section, opt.id, "down", true); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 transition-colors" title="Move down" aria-label={`Move "${short}" down`}><span aria-hidden="true">↓</span></button>
                             </>
                         )}
-                        <button onClick={(e) => { e.stopPropagation(); handleEditStart(opt); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-7 h-7 transition-colors" title="Edit prompt, group and tags">✎</button>
+                        <button onClick={(e) => { e.stopPropagation(); handleEditStart(opt); }} className="p-1 hover:bg-white/10 hover:text-light-1 rounded flex items-center justify-center w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 transition-colors" title="Edit prompt, group and tags" aria-label={`Edit "${short}"`}><span aria-hidden="true">✎</span></button>
                         {opt.isCustom && (
-                            <button onClick={(e) => { e.stopPropagation(); handleDelete(opt.id); }} className="p-1 hover:bg-red-500/20 text-red-400 hover:text-red-500 rounded flex items-center justify-center w-7 h-7 transition-colors" title="Delete">✕</button>
+                            <button onClick={(e) => { e.stopPropagation(); handleDelete(opt.id); }} className="p-1 hover:bg-red-500/20 text-red-400 hover:text-red-500 rounded flex items-center justify-center w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 transition-colors" title="Delete" aria-label={`Delete "${short}"`}><span aria-hidden="true">✕</span></button>
                         )}
                     </div>
                 )}
@@ -329,8 +339,11 @@ export function PromptList({ section, selected, onChange, hideControls }: Prompt
                             <X className="w-3 h-3" /> Reset
                         </button>
                     )}
-                    <span className="text-light-4">{filtered.length} of {allOptions.length}</span>
+                    <span role="status" aria-live="polite" className="text-light-4">{filtered.length} of {allOptions.length}</span>
                 </div>
+                {reorderDisabled && !hideControls && (
+                    <p className="text-xs text-light-4">Reordering is off while a filter or sort is applied. Press Reset to reorder.</p>
+                )}
             </div>
 
             {/* List Segment */}

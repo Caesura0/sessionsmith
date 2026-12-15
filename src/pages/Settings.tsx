@@ -133,8 +133,8 @@ export function Settings() {
 
                 <div className="p-6 space-y-6">
                     {sync.error && (
-                        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2">
-                            <AlertTriangle className="w-4 h-4" /> {sync.error}
+                        <div role="alert" className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4" aria-hidden="true" /> {sync.error}
                         </div>
                     )}
 

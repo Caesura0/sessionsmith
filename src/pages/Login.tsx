@@ -38,7 +38,7 @@ export function Login() {
     if (isLoggedIn) {
         return (
             <div className="flex h-screen w-full bg-dark-1 items-center justify-center">
-                <div className="flex flex-col items-center animate-pulse text-accent-blue">
+                <div role="status" aria-live="polite" className="flex flex-col items-center motion-safe:animate-pulse text-accent-blue">
                     <Cloud className="w-12 h-12 mb-4" />
                     <p className="font-medium">Syncing with Google Drive...</p>
                 </div>
@@ -58,7 +58,7 @@ export function Login() {
                 <p className="text-light-4 text-center mb-10 text-sm">Sign in to securely sync your templates and prompts to your personal Google Drive.</p>
 
                 {error && (
-                    <div className="w-full mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex flex-col gap-1 items-center text-center">
+                    <div role="alert" className="w-full mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex flex-col gap-1 items-center text-center">
                         <AlertTriangle className="w-5 h-5 mb-1" />
                         <span>{error}</span>
                     </div>

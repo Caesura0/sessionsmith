@@ -63,11 +63,14 @@ function SortableFieldItem({
         >
             <div className="flex items-center gap-3">
                 <button
-                    className="p-1 cursor-grab active:cursor-grabbing text-light-4 hover:text-light-3 transition-colors"
+                    type="button"
+                    className="p-1 pointer-coarse:p-2 cursor-grab active:cursor-grabbing text-light-4 hover:text-light-3 transition-colors"
                     {...attributes}
                     {...listeners}
+                    aria-label={`Reorder section ${field.label}`}
+                    title="Drag to reorder"
                 >
-                    <GripVertical className="w-5 h-5" />
+                    <GripVertical className="w-5 h-5" aria-hidden="true" />
                 </button>
                 <div className="p-2 rounded-lg bg-dark-4 flex items-center justify-center">
                     {field.isHidden ? (
@@ -92,27 +95,33 @@ function SortableFieldItem({
 
             <div className="flex items-center gap-1 opacity-80">
                 <button
+                    type="button"
                     onClick={() => onToggleVisibility(field.id)}
-                    className="p-1.5 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                    aria-label={`${field.isHidden ? "Show" : "Hide"} section ${field.label}`}
+                    className="p-1.5 pointer-coarse:p-3 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
                     title={field.isHidden ? "Show Section" : "Hide Section"}
                 >
-                    {field.isHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                    {field.isHidden ? <Eye className="w-4 h-4" aria-hidden="true" /> : <EyeOff className="w-4 h-4" aria-hidden="true" />}
                 </button>
                 <button
+                    type="button"
+                    aria-label={`Rename section ${field.label}`}
                     onClick={() => {
                         const newLabel = window.prompt("Edit section name:", field.label);
                         if (newLabel && newLabel.trim()) {
                             onEdit(field.id, newLabel.trim());
                         }
                     }}
-                    className="p-1.5 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 pointer-coarse:p-3 hover:text-light-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
                     title="Rename"
                 >
-                    <Edit3 className="w-4 h-4" />
+                    <Edit3 className="w-4 h-4" aria-hidden="true" />
                 </button>
                 {/* Prevent deletion of core default fields */}
                 {!['clientUpdate', 'themes', 'plan', 'interventions', 'observations'].includes(field.id) && (
                     <button
+                        type="button"
+                        aria-label={`Remove section ${field.label}`}
                         onClick={async () => {
                             const confirmed = await confirmDialog({
                                 title: "Remove Section",
@@ -124,10 +133,10 @@ function SortableFieldItem({
                                 onRemove(field.id);
                             }
                         }}
-                        className="p-1.5 hover:text-red-400 hover:bg-red-500/20 rounded-lg text-red-500 transition-colors cursor-pointer"
+                        className="p-1.5 pointer-coarse:p-3 hover:text-red-400 hover:bg-red-500/20 rounded-lg text-red-500 transition-colors cursor-pointer"
                         title="Remove Section"
                     >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                 )}
             </div>
