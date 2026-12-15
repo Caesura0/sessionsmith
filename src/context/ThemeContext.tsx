@@ -12,12 +12,12 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const [theme, setTheme] = useState<VisualTheme>(() => {
-        const stored = localStorage.getItem("notesmith_theme");
+        const stored = localStorage.getItem("sessionsmith_theme");
         return (stored as VisualTheme) || "dark";
     });
 
     useEffect(() => {
-        localStorage.setItem("notesmith_theme", theme);
+        localStorage.setItem("sessionsmith_theme", theme);
 
         // Remove all theme classes first
         const root = document.documentElement;
@@ -35,6 +35,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
     const context = useContext(ThemeContext);
     if (!context) {

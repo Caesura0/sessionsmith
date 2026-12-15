@@ -53,7 +53,8 @@ export function Login() {
                     <CopyPlus className="w-8 h-8 text-accent-blue" />
                 </div>
 
-                <h1 className="text-3xl font-bold text-white tracking-tight mb-2">SessionSmith</h1>
+                <h1 className="text-3xl font-bold text-white tracking-tight">SessionSmith</h1>
+                <p className="text-xs text-light-4 uppercase tracking-widest mb-4">by Skarupa Solutions</p>
                 <p className="text-light-4 text-center mb-10 text-sm">Sign in to securely sync your templates and prompts to your personal Google Drive.</p>
 
                 {error && (

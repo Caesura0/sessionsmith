@@ -16,8 +16,7 @@ export function resolveSelectedLabels(
             resolved.push(label);
         } else {
             // Missing prompt handling. We just leave it out to prevent crashing the output.
-            // @ts-ignore - Vite specific env check
-            if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV) {
+            if (import.meta.env.DEV) {
                 resolved.push(`[Missing prompt: ${id}]`);
             }
         }

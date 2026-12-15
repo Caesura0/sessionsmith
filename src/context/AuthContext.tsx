@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import type { ReactNode } from "react";
 import { useGoogleLogin } from "@react-oauth/google";
-import { pushToDrive, pullFromDrive } from "../utils/googleDriveSync";
+import { pushToDrive, pullFromDrive, clearSyncState, DriveAuthError } from "../utils/googleDriveSync";
 import { exportAllAppData, importAllAppData } from "../utils/appDataSync";
 import { useAppStore } from "../store/store";
 
@@ -13,25 +13,29 @@ interface AuthContextType {
     login: () => void;
     logout: () => void;
     continueAsGuest: () => void;
-    pushData: () => Promise<void>;
+    pushData: (force?: boolean) => Promise<void>;
     pullData: () => Promise<boolean>;
 }
+
+const GUEST_KEY = "sessionsmith_guest_mode";
+const TOKEN_KEY = "sessionsmith_google_token";
+const TOKEN_EXPIRES_KEY = "sessionsmith_google_token_expires";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [isGuest, setIsGuest] = useState<boolean>(() => {
-        return localStorage.getItem("notesmith_guest_mode") === "true";
+        return localStorage.getItem(GUEST_KEY) === "true";
     });
     const [token, setToken] = useState<string | null>(() => {
-        const storedToken = localStorage.getItem("notesmith_google_token");
-        const expiresAt = localStorage.getItem("notesmith_google_token_expires");
+        const storedToken = localStorage.getItem(TOKEN_KEY);
+        const expiresAt = localStorage.getItem(TOKEN_EXPIRES_KEY);
         if (storedToken && expiresAt) {
             if (Date.now() < parseInt(expiresAt, 10)) {
                 return storedToken;
             } else {
-                localStorage.removeItem("notesmith_google_token");
-                localStorage.removeItem("notesmith_google_token_expires");
+                localStorage.removeItem(TOKEN_KEY);
+                localStorage.removeItem(TOKEN_EXPIRES_KEY);
             }
         }
         return null;
@@ -39,13 +43,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [isSyncing, setIsSyncing] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const clearToken = useCallback(() => {
+        setToken(null);
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(TOKEN_EXPIRES_KEY);
+    }, []);
+
+    // Drop the token the moment it expires, not just on the next page load.
+    useEffect(() => {
+        if (!token) return;
+        const expiresAt = parseInt(localStorage.getItem(TOKEN_EXPIRES_KEY) || "0", 10);
+        const remaining = expiresAt - Date.now();
+        if (remaining <= 0) {
+            clearToken();
+            return;
+        }
+        const id = window.setTimeout(() => {
+            clearToken();
+            setError("Your Google session has expired. Please sign in again.");
+        }, remaining);
+        return () => window.clearTimeout(id);
+    }, [token, clearToken]);
+
+    const handleSyncError = useCallback((err: unknown, fallback: string) => {
+        if (err instanceof DriveAuthError) clearToken();
+        setError(err instanceof Error ? err.message || fallback : fallback);
+    }, [clearToken]);
+
     const googleLogin = useGoogleLogin({
         onSuccess: async (tokenResponse) => {
             setToken(tokenResponse.access_token);
             // Default Google Implicit flow tokens expire in 3600 seconds (1 hour)
             const expiresInMs = (tokenResponse.expires_in || 3600) * 1000;
-            localStorage.setItem("notesmith_google_token", tokenResponse.access_token);
-            localStorage.setItem("notesmith_google_token_expires", (Date.now() + expiresInMs).toString());
+            localStorage.setItem(TOKEN_KEY, tokenResponse.access_token);
+            localStorage.setItem(TOKEN_EXPIRES_KEY, (Date.now() + expiresInMs).toString());
             setError(null);
         },
         onError: () => {
@@ -61,37 +92,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const continueAsGuest = () => {
         setIsGuest(true);
-        localStorage.setItem("notesmith_guest_mode", "true");
+        localStorage.setItem(GUEST_KEY, "true");
         setError(null);
     };
 
     const logout = () => {
-        setToken(null);
+        clearToken();
+        clearSyncState();
         setIsGuest(false);
         setError(null);
-        localStorage.removeItem("notesmith_google_token");
-        localStorage.removeItem("notesmith_google_token_expires");
-        localStorage.removeItem("notesmith_guest_mode");
+        localStorage.removeItem(GUEST_KEY);
     };
 
-    const pushData = useCallback(async () => {
+    const pushData = useCallback(async (force = false) => {
         if (!token) return;
         setIsSyncing(true);
         setError(null);
         try {
-            const data = exportAllAppData();
-            await pushToDrive(token, data);
-        } catch (err: any) {
-            setError(err.message || "Failed to push to Google Drive");
-            if (err.message && err.message.includes('401')) {
-                setToken(null);
-                localStorage.removeItem("notesmith_google_token");
-                localStorage.removeItem("notesmith_google_token_expires");
-            }
+            await pushToDrive(token, exportAllAppData(), force);
+        } catch (err) {
+            handleSyncError(err, "Failed to push to Google Drive");
         } finally {
             setIsSyncing(false);
         }
-    }, [token]);
+    }, [token, handleSyncError]);
 
     const pullData = useCallback(async (): Promise<boolean> => {
         if (!token) return false;
@@ -104,18 +128,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 return true;
             }
             return false;
-        } catch (err: any) {
-            setError(err.message || "Failed to pull from Google Drive");
-            if (err.message && err.message.includes('401')) {
-                setToken(null);
-                localStorage.removeItem("notesmith_google_token");
-                localStorage.removeItem("notesmith_google_token_expires");
-            }
+        } catch (err) {
+            handleSyncError(err, "Failed to pull from Google Drive");
             return false;
         } finally {
             setIsSyncing(false);
         }
-    }, [token]);
+    }, [token, handleSyncError]);
 
     // Setup Auto-Save with Debounce
     useEffect(() => {
@@ -134,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             clearTimeout(timeoutId);
             timeoutId = window.setTimeout(() => {
                 console.log("Auto-saving to Google Drive...");
-                pushData();
+                pushData(false);
             }, 5000); // 5 second debounce
         });
 
@@ -161,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
     const context = useContext(AuthContext);
     if (context === undefined) {

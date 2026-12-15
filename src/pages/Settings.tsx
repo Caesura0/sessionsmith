@@ -24,7 +24,7 @@ export function Settings() {
 
         // 2. If logged in, push these empty defaults to Google Drive to overwrite the cloud backup
         if (sync.isLoggedIn) {
-            await sync.pushData();
+            await sync.pushData(true);
             sync.logout();
         }
 
@@ -52,8 +52,8 @@ export function Settings() {
             const summary = await importPromptLibrary(file, mode);
             reloadFromStorage();
             toast.success(`Import successful (${summary.mode})!\n\nInterventions: +${summary.interventions.added}, ~${summary.interventions.updated}, =${summary.interventions.kept}\nObservations: +${summary.observations.added}, ~${summary.observations.updated}, =${summary.observations.kept}`);
-        } catch (err: any) {
-            toast.error(err.message || "Failed to import prompts.");
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Failed to import prompts.");
         } finally {
             e.target.value = ''; // reset input
         }
@@ -130,7 +130,7 @@ export function Settings() {
                                     </div>
                                     <button
                                         onClick={async () => {
-                                            await sync.pushData();
+                                            await sync.pushData(true);
                                             if (!sync.error) toast.success("Successfully saved to Google Drive!");
                                         }}
                                         disabled={sync.isSyncing}

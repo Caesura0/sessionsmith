@@ -21,7 +21,7 @@ export function PromptSetup() {
         if (!val || selectedItems.length === 0) return;
 
         // This relies on the current activeTab being the prompt section key
-        updateItemsGroup(activeTab as any, selectedItems, val);
+        updateItemsGroup(activeTab, selectedItems, val);
 
         setGroupInput({ isOpen: false, value: "" });
         setSelectedItems([]);

@@ -1,12 +1,13 @@
 import { useTheme } from "../context/ThemeContext";
 import type { VisualTheme } from "../context/ThemeContext";
 import { Check, Palette, Moon, Sun, Monitor, Waves, Sparkles } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "../utils/cn";
 
 export function VisualThemes() {
     const { theme, setTheme } = useTheme();
 
-    const themes: { id: VisualTheme; label: string; icon: any; description: string; colors: string[] }[] = [
+    const themes: { id: VisualTheme; label: string; icon: LucideIcon; description: string; colors: string[] }[] = [
         {
             id: "midnight",
             label: "Midnight Glow",

@@ -1,33 +1,25 @@
-import { STORAGE_KEYS } from "../dataDictionary";
+import { useAppStore } from "../store/store";
 import type { PromptLibrary, PromptItem } from "../dataDictionary";
 
+/**
+ * Prompt library backup/restore. The library lives in the Zustand store
+ * (persisted to IndexedDB), so import/export go through the store rather
+ * than localStorage.
+ */
+
 export function exportPromptLibrary(): void {
-    const data = localStorage.getItem(STORAGE_KEYS.promptLibrary);
-    if (!data) {
-        throw new Error("No prompt library found in local storage.");
+    const library = useAppStore.getState().library;
+    if (!isValidLibrary(library)) {
+        throw new Error("The prompt library is missing or invalid.");
     }
 
-    // Validate it parses and looks like a library
-    let library: any;
-    try {
-        library = JSON.parse(data);
-    } catch (e) {
-        throw new Error("Local storage contains invalid JSON.");
-    }
-
-    if (library?.version !== 1 || !library?.sections) {
-        throw new Error("Local storage does not contain a valid PromptLibrary v1.");
-    }
-
-    // Generate date string for filename
     const d = new Date();
     const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
     const filename = `prompt-library-${yyyy}-${mm}-${dd}.json`;
 
-    // Trigger download
-    const blob = new Blob([data], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(library, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");
@@ -39,30 +31,32 @@ export function exportPromptLibrary(): void {
     URL.revokeObjectURL(url);
 }
 
-function isValidLibrary(data: any): data is PromptLibrary {
-    if (!data || data.version !== 1 || !data.sections) return false;
+function isValidItem(item: unknown): item is PromptItem {
+    if (!item || typeof item !== "object") return false;
+    const i = item as Record<string, unknown>;
+    return (
+        typeof i.id === "string" &&
+        typeof i.label === "string" &&
+        typeof i.createdAt === "number" &&
+        typeof i.updatedAt === "number" &&
+        typeof i.isCustom === "boolean" &&
+        typeof i.sortOrder === "number"
+    );
+}
 
-    // Basic structural check of interventions/observations
-    const { interventions, observations } = data.sections;
+function isValidLibrary(data: unknown): data is PromptLibrary {
+    if (!data || typeof data !== "object") return false;
+    const lib = data as { version?: unknown; sections?: Record<string, { section?: unknown; items?: unknown }> };
+    if (lib.version !== 1 || !lib.sections || typeof lib.sections !== "object") return false;
+
+    const { interventions, observations } = lib.sections;
     if (!interventions || !observations) return false;
     if (interventions.section !== "interventions" || observations.section !== "observations") return false;
-    if (!Array.isArray(interventions.items) || !Array.isArray(observations.items)) return false;
 
-    const isValidItem = (item: any) => {
-        return (
-            typeof item.id === "string" &&
-            typeof item.label === "string" &&
-            typeof item.createdAt === "number" &&
-            typeof item.updatedAt === "number" &&
-            typeof item.isCustom === "boolean" &&
-            typeof item.sortOrder === "number"
-        );
-    };
-
-    if (!interventions.items.every(isValidItem)) return false;
-    if (!observations.items.every(isValidItem)) return false;
-
-    return true;
+    // Every section present must be well formed.
+    return Object.values(lib.sections).every(
+        (sec) => !!sec && Array.isArray(sec.items) && sec.items.every(isValidItem)
+    );
 }
 
 function mergeItems(
@@ -126,18 +120,25 @@ function mergeItems(
     return { merged: mergedArr, added, updated, kept };
 }
 
+type SectionCounts = { added: number; updated: number; kept: number; total: number };
+
 export type ImportSummary = {
     mode: "merge" | "replace";
-    interventions: { added: number; updated: number; kept: number; total: number };
-    observations: { added: number; updated: number; kept: number; total: number };
+    interventions: SectionCounts;
+    observations: SectionCounts;
 };
+
+function countsFor(library: PromptLibrary, section: string): SectionCounts {
+    const total = library.sections[section]?.items.length ?? 0;
+    return { added: total, updated: 0, kept: 0, total };
+}
 
 export async function importPromptLibrary(file: File, mode: "merge" | "replace"): Promise<ImportSummary> {
     const text = await file.text();
-    let incoming: any;
+    let incoming: unknown;
     try {
         incoming = JSON.parse(text);
-    } catch (e) {
+    } catch {
         throw new Error("This file is not a valid JSON document.");
     }
 
@@ -145,82 +146,34 @@ export async function importPromptLibrary(file: File, mode: "merge" | "replace")
         throw new Error("This file is not a valid Prompt Library v1 backup.");
     }
 
-    try {
-        if (mode === "replace") {
-            localStorage.setItem(STORAGE_KEYS.promptLibrary, JSON.stringify(incoming));
+    const store = useAppStore.getState();
 
-            const intCount = incoming.sections.interventions.items.length;
-            const obsCount = incoming.sections.observations.items.length;
-
-            return {
-                mode: "replace",
-                interventions: { added: intCount, updated: 0, kept: 0, total: intCount },
-                observations: { added: obsCount, updated: 0, kept: 0, total: obsCount },
-            };
-        } else {
-            // Merge
-            const existingData = localStorage.getItem(STORAGE_KEYS.promptLibrary);
-            let existing: PromptLibrary | null = null;
-            if (existingData) {
-                try {
-                    const parsed = JSON.parse(existingData);
-                    if (isValidLibrary(parsed)) {
-                        existing = parsed;
-                    }
-                } catch (e) {
-                    // ignore parsing error for existing, will treat as null
-                }
-            }
-
-            if (!existing) {
-                // Fallback to replace if currently invalid or missing entirely
-                localStorage.setItem(STORAGE_KEYS.promptLibrary, JSON.stringify(incoming));
-                const intCount = incoming.sections.interventions.items.length;
-                const obsCount = incoming.sections.observations.items.length;
-                return {
-                    mode: "merge",
-                    interventions: { added: intCount, updated: 0, kept: 0, total: intCount },
-                    observations: { added: obsCount, updated: 0, kept: 0, total: obsCount },
-                };
-            }
-
-            const intMerge = mergeItems(
-                existing.sections.interventions.items,
-                incoming.sections.interventions.items
-            );
-
-            const obsMerge = mergeItems(
-                existing.sections.observations.items,
-                incoming.sections.observations.items
-            );
-
-            const finalLibrary: PromptLibrary = {
-                version: 1,
-                sections: {
-                    interventions: { section: "interventions", items: intMerge.merged },
-                    observations: { section: "observations", items: obsMerge.merged },
-                }
-            };
-
-            localStorage.setItem(STORAGE_KEYS.promptLibrary, JSON.stringify(finalLibrary));
-
-            return {
-                mode: "merge",
-                interventions: {
-                    added: intMerge.added,
-                    updated: intMerge.updated,
-                    kept: intMerge.kept,
-                    total: intMerge.merged.length
-                },
-                observations: {
-                    added: obsMerge.added,
-                    updated: obsMerge.updated,
-                    kept: obsMerge.kept,
-                    total: obsMerge.merged.length
-                }
-            };
-        }
-    } catch (e) {
-        throw new Error("Could not save import to this browser. Check storage settings.");
+    if (mode === "replace") {
+        store.setLibrary(incoming);
+        return {
+            mode: "replace",
+            interventions: countsFor(incoming, "interventions"),
+            observations: countsFor(incoming, "observations"),
+        };
     }
+
+    // Merge: combine every section from both libraries.
+    const existing = store.library;
+    const sections: PromptLibrary["sections"] = { ...existing.sections };
+    const summaries: Record<string, SectionCounts> = {};
+
+    for (const key of Object.keys(incoming.sections)) {
+        const result = mergeItems(existing.sections[key]?.items ?? [], incoming.sections[key].items);
+        sections[key] = { section: key, items: result.merged };
+        summaries[key] = { added: result.added, updated: result.updated, kept: result.kept, total: result.merged.length };
+    }
+
+    store.setLibrary({ version: 1, sections });
+
+    const empty: SectionCounts = { added: 0, updated: 0, kept: 0, total: 0 };
+    return {
+        mode: "merge",
+        interventions: summaries.interventions ?? empty,
+        observations: summaries.observations ?? empty,
+    };
 }

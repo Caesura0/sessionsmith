@@ -9,12 +9,23 @@ import type {
 } from '../dataDictionary';
 import { createEmptyNoteDraft } from '../dataDictionary';
 import { DEFAULT_INTERVENTIONS, DEFAULT_OBSERVATIONS, DEFAULT_MODES, DEFAULT_DURATIONS } from "../data/defaultPrompts";
+import { STORE_KEY, LEGACY_STORE_KEY } from '../utils/storageMigration';
 import type { DefaultPrompt } from "../data/defaultPrompts";
 
 // --- IDB Storage Engine for Zustand ---
 const idbStorage: StateStorage = {
     getItem: async (name: string): Promise<string | null> => {
-        return (await idb.get(name)) || null;
+        const current = await idb.get(name);
+        if (current) return current;
+        // One-time carry-over from the pre-rename (NoteSmith) database key.
+        if (name === STORE_KEY) {
+            const legacy = await idb.get(LEGACY_STORE_KEY);
+            if (legacy) {
+                await idb.set(name, legacy);
+                return legacy;
+            }
+        }
+        return null;
     },
     setItem: async (name: string, value: string): Promise<void> => {
         await idb.set(name, value);
@@ -277,7 +288,7 @@ export const useAppStore = create<AppState>()(
             setLibrary: (library) => set({ library }),
         }),
         {
-            name: 'notesmith-storage',
+            name: STORE_KEY,
             storage: createJSONStorage(() => idbStorage),
             onRehydrateStorage: () => (state) => {
                 if (state) {

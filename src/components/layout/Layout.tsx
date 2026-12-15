@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { CopyPlus, Settings, Home as HomeIcon, LayoutTemplate, LogOut, Palette } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { useAuth } from "../../context/AuthContext";
 
@@ -21,7 +22,7 @@ export function Layout() {
         { name: "Import/Export Data", href: "/settings", icon: Settings },
     ];
 
-    function NavLink({ link }: { link: any }) {
+    function NavLink({ link }: { link: { name: string; href: string; icon: LucideIcon } }) {
         const isActive = location.pathname.startsWith(link.href) && (link.href !== '/' || location.pathname === '/');
         return (
             <Link

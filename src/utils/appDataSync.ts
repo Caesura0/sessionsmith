@@ -1,9 +1,10 @@
 import { useAppStore } from "../store/store";
+import type { NoteDraft, NoteTemplate, PromptLibrary } from "../dataDictionary";
 
 export interface AppStateData {
-    template: any;
-    prompts: any;
-    draft: any;
+    template: NoteTemplate;
+    prompts: PromptLibrary;
+    draft: NoteDraft;
 }
 
 export function exportAllAppData(): AppStateData {
@@ -15,7 +16,7 @@ export function exportAllAppData(): AppStateData {
     };
 }
 
-export function importAllAppData(data: AppStateData) {
+export function importAllAppData(data: Partial<AppStateData>) {
     const state = useAppStore.getState();
     if (data.template) state.setTemplate(data.template);
     if (data.prompts) state.setLibrary(data.prompts);
@@ -30,7 +31,7 @@ export function downloadBackupFile() {
 
     const a = document.createElement("a");
     a.href = url;
-    a.download = `notesmith-backup-${new Date().toISOString().split("T")[0]}.json`;
+    a.download = `sessionsmith-backup-${new Date().toISOString().split("T")[0]}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

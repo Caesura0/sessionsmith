@@ -9,8 +9,8 @@ function esc(s: string) {
 }
 
 function listHtml(items?: string[]) {
-  if (!items || items.length === 0) return "<p style=\"margin-left: 20px;\">–</p>";
-  return `<ul style=\"margin-left: 20px; padding-left: 20px;\">${items.map(li => `<li>${esc(li)}</li>`).join("")}</ul>`;
+  if (!items || items.length === 0) return `<p style="margin-left: 20px;">–</p>`;
+  return `<ul style="margin-left: 20px; padding-left: 20px;">${items.map(li => `<li>${esc(li)}</li>`).join("")}</ul>`;
 }
 
 function listText(items?: string[]) {
@@ -28,7 +28,7 @@ export function buildNoteHTML(d: NoteData): string {
       fieldsHtml += listHtml(field.content) + "\n";
     } else {
       const formatted = esc(field.content).replace(/\n/g, "<br>");
-      fieldsHtml += `<p style=\"margin-left: 20px;\">${formatted || "&nbsp;"}</p>\n`;
+      fieldsHtml += `<p style="margin-left: 20px;">${formatted || "&nbsp;"}</p>\n`;
     }
   }
 
