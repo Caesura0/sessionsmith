@@ -36,10 +36,30 @@ function escapeDriveQueryValue(value: string): string {
     return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
-function assertOk(res: Response, action: string): void {
+async function assertOk(res: Response, action: string): Promise<void> {
     if (res.ok) return;
     if (res.status === 401) throw new DriveAuthError();
-    throw new Error(`Failed to ${action} (HTTP ${res.status})`);
+
+    // Surface Google's own reason (e.g. API not enabled, scope not granted).
+    let reason = "";
+    let message = "";
+    try {
+        const body = await res.json();
+        reason = body?.error?.errors?.[0]?.reason ?? "";
+        message = body?.error?.message ?? "";
+    } catch {
+        // Body wasn't JSON; fall through to the generic message.
+    }
+
+    if (res.status === 403) {
+        if (reason === "insufficientPermissions" || reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT") {
+            throw new DriveAuthError("Google Drive access was not granted. Sign in again and allow access to the app's Drive storage.");
+        }
+        if (reason === "accessNotConfigured") {
+            throw new Error("The Google Drive API is not enabled for this app's Google Cloud project.");
+        }
+    }
+    throw new Error(`Failed to ${action} (HTTP ${res.status}${message ? `: ${message}` : ""})`);
 }
 
 function getLastSynced(): number {
@@ -66,7 +86,7 @@ async function findBackupFile(token: string, name: string): Promise<DriveFile | 
     const res = await fetch(`${DRIVE_FILES_URL}?${query.toString()}`, {
         headers: { Authorization: `Bearer ${token}` },
     });
-    assertOk(res, "query Google Drive");
+    await assertOk(res, "query Google Drive");
 
     const data = await res.json();
     const files = (data.files ?? []) as DriveFile[];
@@ -108,7 +128,7 @@ export async function pushToDrive(token: string, appData: AppStateData, force = 
         headers: { Authorization: `Bearer ${token}` },
         body: form,
     });
-    assertOk(res, "upload to Google Drive");
+    await assertOk(res, "upload to Google Drive");
 
     const saved = (await res.json()) as DriveFile;
     setLastSynced(saved.modifiedTime);
@@ -126,7 +146,7 @@ export async function pullFromDrive(token: string): Promise<AppStateData | null>
     const res = await fetch(`${DRIVE_FILES_URL}/${file.id}?alt=media`, {
         headers: { Authorization: `Bearer ${token}` },
     });
-    assertOk(res, "download file from Google Drive");
+    await assertOk(res, "download file from Google Drive");
 
     const text = await res.text();
     let parsed: AppStateData;
